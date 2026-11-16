@@ -18,6 +18,8 @@ public enum ExternalAgentLink
     Ready,
     /// <summary>Status arrived recently: ExternalAgent is running and reporting.</summary>
     Live,
+    /// <summary>Previously received status is no longer fresh; current activity is unknown.</summary>
+    Stale,
 }
 
 /// <summary>One bot's live row: who, what it is doing, and how fresh that is.</summary>
@@ -55,6 +57,7 @@ public sealed record ExternalAgentStatus(
     public string StateLabel => Link switch
     {
         ExternalAgentLink.NotInstalled => "not installed",
+        ExternalAgentLink.Stale => "status unknown",
         ExternalAgentLink.Live when FailedCount > 0 => "needs attention",
         ExternalAgentLink.Live when WaitingCount > 0 => "waiting for you",
         ExternalAgentLink.Live when ActiveCount > 0 => "working",
@@ -95,6 +98,8 @@ public sealed record ExternalAgentStatus(
                     return "MiMi.AgentCli.exe is not in %LOCALAPPDATA%\\MiMi, so ExternalAgent has nowhere to report. Reinstall MiMi or point MIMI_AGENT_CLI at the CLI.";
                 case ExternalAgentLink.Ready:
                     return "The status mirror is installed. ExternalAgent reports here while it runs; no status has arrived yet.";
+                case ExternalAgentLink.Stale:
+                    return "No recent status from ExternalAgent. Activity is unknown; check that ExternalAgent is running with the updated status mirror.";
             }
 
             var parts = new List<string>();
@@ -162,7 +167,7 @@ public static class ExternalAgentStatusReader
             .Select(s => new ExternalAgentBotStatus(
                 Bot: ProviderNames.BotName(s.Provider) is { Length: > 0 } name ? name : "External Agent",
                 State: s.State,
-                Stale: s.Stale,
+                Stale: s.Stale || s.Ended || at - s.LastEventUtc > AgentSessionManager.StaleAfter,
                 Summary: s.LastSummary,
                 Project: s.Project,
                 LastEventUtc: s.LastEventUtc))
@@ -170,8 +175,10 @@ public static class ExternalAgentStatusReader
             .ThenByDescending(b => b.LastEventUtc)
             .ToList();
 
-        var link = cliPath is null ? ExternalAgentLink.NotInstalled
-            : bots.Count > 0 ? ExternalAgentLink.Live
+        // A received fresh status proves the link works even when the sender uses a custom CLI path.
+        var link = bots.Any(b => !b.Stale) ? ExternalAgentLink.Live
+            : bots.Count > 0 ? ExternalAgentLink.Stale
+            : cliPath is null ? ExternalAgentLink.NotInstalled
             : ExternalAgentLink.Ready;
         return new ExternalAgentStatus(link, cliPath ?? "", bots);
     }

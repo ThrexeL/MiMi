@@ -107,7 +107,42 @@ public class ExternalAgentStatusTests
 
         var status = Build(manager);
         Assert.Equal(0, status.ActiveCount);
-        Assert.Equal("idle", status.StateLabel);
+        Assert.Equal("status unknown", status.StateLabel);
+        Assert.Equal(ExternalAgentLink.Stale, status.Link);
+        Assert.False(status.IsHealthy);
+    }
+
+    [Fact]
+    public void Build_AsOfTimeEnforcesFreshnessWithoutWaitingForSweeper()
+    {
+        using var manager = new AgentSessionManager();
+        var session = Session(manager, "externalagent:WorkerA", "t1", AgentEventTypes.ToolStarted);
+        var status = ExternalAgentStatusReader.Build(manager.All, Cli,
+            session.LastEventUtc + AgentSessionManager.StaleAfter + TimeSpan.FromSeconds(1));
+        Assert.Equal(0, status.ActiveCount);
+        Assert.Equal(ExternalAgentLink.Stale, status.Link);
+        Assert.False(status.IsHealthy);
+        Assert.Contains("unknown", status.Detail);
+    }
+
+    [Fact]
+    public void Build_FreshReceivedStatusProvesLinkDespiteMissingDefaultCli()
+    {
+        using var manager = new AgentSessionManager();
+        Session(manager, "externalagent:WorkerB", "t1", AgentEventTypes.ToolStarted);
+        var status = Build(manager, cli: null);
+        Assert.Equal(ExternalAgentLink.Live, status.Link);
+        Assert.Equal(1, status.ActiveCount);
+    }
+
+    [Fact]
+    public void Build_EndedSessionsNeverCountAsWorking()
+    {
+        using var manager = new AgentSessionManager();
+        Session(manager, "externalagent:WorkerA", "t1", AgentEventTypes.SessionEnded);
+        var status = Build(manager);
+        Assert.Equal(0, status.ActiveCount);
+        Assert.False(status.IsHealthy);
     }
 
     [Fact]
