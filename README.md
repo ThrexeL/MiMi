@@ -869,3 +869,7 @@ executable, or select a separate output directory.
 - **Settings and data live in `%LOCALAPPDATA%\MiMi`** (settings.json, shelf.json,
   todos.json, water.json, bridge-token, logs) and survive upgrades — replacing the exe
   does not touch user data.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
