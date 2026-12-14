@@ -527,34 +527,6 @@ hook timeout, makes the final call.
 - **Simulator:** `tools\Invoke-MiMiEvent.ps1` exercises the same bridge/approval pipeline
   without a provider (examples above).
 
-## ImpressiveBot live status
-
-ImpressiveBot's status mirror must report **runtime state**, not notification delivery.
-The coordinated sender in `ImpressiveBot/app/server/mimi-runtime-sender.ts` snapshots
-confirmed live turns every 20 seconds, including quiet thinking and tool execution.
-Quiet-turn preferences and notification routing do not suppress these updates. Updates
-are serialized and coalesced, with bounded pending state; completion/stop comes from
-runtime lifecycle events. No prompt, transcript, or tool output is needed.
-
-The sender invokes `MiMi.AgentCli.exe impressivebot-status --require-ack`. This opt-in
-flag returns nonzero if the bridge does not acknowledge delivery, allowing the sender
-to retry its latest state. Without the flag, the legacy command remains non-failing.
-Payloads retain the existing `bot`, `session`, and `state` contract (`working`, `waiting`,
-`finished`, `failed`, `stopped`), adding optional monotonic numeric `sequence` and UTC ISO
-`timestamp`. Ordering is session-wide, not reset per turn. Old, replayed, expired, and
-excessively future-dated updates cannot overwrite or freshen newer activity.
-
-MiMi keeps its five-minute silence safety lease: a disconnected source becomes
-**status unknown**, never falsely finished or healthy idle. The compact count includes
-working and waiting sessions; the detailed status reports working and waiting counts
-separately. Received fresh status proves the link works even if a custom CLI path is
-not visible to MiMi. Approval decisions remain exclusively in ImpressiveBot.
-
-**Deployment requires both sides.** Replace/restart MiMi and its companion CLI, and
-deploy/restart the updated ImpressiveBot server. Updating MiMi alone cannot manufacture
-missing runtime updates from an old installed ImpressiveBot bundle. Source changes and
-isolated tests do not update an already-running installed app.
-
 ## Agent activity and multi-agent UI (Phase 3.6)
 
 ### How activity events reach MiMi
