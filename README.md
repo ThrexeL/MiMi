@@ -105,7 +105,7 @@ Development is phased. Current state:
 | 4 — extra modules | Lyrics, Pomodoro, hydration, to-do, file shelf | implemented |
 | 4.2 — AI providers | Codex, Claude, OpenCode, Grok, Custom commands, and text-only OpenAI-compatible API chats with encrypted keys | implemented |
 | 6 — system HUDs | Volume, battery, network, audio devices, Caps Lock, input language, supported laptop brightness | implemented |
-| 5 — personal harness adapter; Codex app-server full embedding | Thursday activity/approval adapters and an experimental read-only Codex conversation client are implemented; full session management remains limited | partial / experimental |
+| 5 — personal harness adapter; Codex app-server full embedding | Personal-harness activity/approval adapters and an experimental read-only Codex conversation client are implemented; full session management remains limited | partial / experimental |
 | 7 — Windows notification listener | | **researched; intentionally unavailable in the portable build** |
 | 8 — mascot and UI polish | Expressions, categorized settings, island styling, offscreen template/layout review | implemented; interactive/DPI acceptance remains manual |
 | 9 — release prep | Portable build script with downloadable zip, automated tests, selftest, documented acceptance checklist | implemented; GitHub upload and manual acceptance remain maintainer tasks |
@@ -635,34 +635,6 @@ Activity hooks carry no timeout override, so they can never gate or delay the pr
 - Codex lifecycle hooks require the one-time `/hooks` trust review.
 - "Open in Agent" copies identifying text to the clipboard; it does not focus the provider.
 - The activity panel refreshes in place every second while visible, with approvals first and at most three recent inactive rows.
-
-## Thursday local harness
-
-Thursday reports detached chat/agent runs through `MiMi.AgentCli.exe relay`, a
-activity adapter that accepts one normalized `AgentEvent` JSON object per
-stdin line. It shows thinking/progress stages, tool activity, waiting for input,
-completion, errors and interruptions alongside Codex CLI and Claude Code.
-Hover over the island for per-chat details. Thursday permission requests use the
-separate `thursday-permission` adapter, kept connected while the island displays
-the complete sealed action with **Allow for this task** and **Deny** controls.
-Decisions return through Thursday's authenticated continuation route and retain
-its exact-action checks. An offline island grants nothing; the Thursday card
-remains usable. Session-wide approval is available in Thursday itself.
-
-Build the solution and restart both apps. Thursday automatically finds the newest
-CLI build in the sibling `MiMi` project, or an executable on PATH. For a separate
-installation, set `THURSDAY_MIMI_CLI` to its `MiMi.AgentCli.exe` path. Set
-`THURSDAY_MIMI_ENABLED=0` to opt out. Agents and Bridge must be enabled in MiMi.
-No provider hooks are needed. The relay authenticates over the existing local
-named pipe and retries on later updates if MiMi is unavailable. Activity sends
-progress labels and tool names, without prompts or tool output. Permission cards
-also include the sealed action input; oversized actions remain in Thursday.
-
-The activity panel groups approvals, active work and up to three recent results,
-with a bounded scrolling area and live updates while open. Confirmed terminal
-states retain their result instead of becoming "Status unknown". Silent live
-sessions still become unknown after five minutes, and heartbeat frames refresh
-Thursday activity without repeating timeline entries.
 
 ## Settings reference
 
