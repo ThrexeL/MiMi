@@ -95,11 +95,11 @@ public sealed record ExternalAgentStatus(
             switch (Link)
             {
                 case ExternalAgentLink.NotInstalled:
-                    return "MiMi.AgentCli.exe is not in %LOCALAPPDATA%\\MiMi, so ExternalAgent has nowhere to report. Reinstall MiMi or point MIMI_AGENT_CLI at the CLI.";
+                    return "MiMi.AgentCli.exe is not in %LOCALAPPDATA%\\MiMi, so External Agent has nowhere to report. Reinstall MiMi or point MIMI_AGENT_CLI at the CLI.";
                 case ExternalAgentLink.Ready:
-                    return "The status mirror is installed. ExternalAgent reports here while it runs; no status has arrived yet.";
+                    return "The status mirror is installed. External Agent reports here while it runs; no status has arrived yet.";
                 case ExternalAgentLink.Stale:
-                    return "No recent status from ExternalAgent. Activity is unknown; check that ExternalAgent is running with the updated status mirror.";
+                    return "No recent status from External Agent. Activity is unknown; check that External Agent is running with the updated status mirror.";
             }
 
             var parts = new List<string>();
@@ -117,8 +117,8 @@ public sealed record ExternalAgentStatus(
         }
     }
 
-    /// <summary>Approvals are always answered in ExternalAgent, never here.</summary>
-    public const string ApprovalNote = "Approvals stay in ExternalAgent.";
+    /// <summary>Approvals are always answered in External Agent, never here.</summary>
+    public const string ApprovalNote = "Approvals stay in External Agent.";
 
     public static string Ago(DateTimeOffset utc, DateTimeOffset? now = null)
     {

@@ -36,7 +36,7 @@ public class ExternalAgentStatusTests
         var status = Build(manager);
         Assert.Equal(ExternalAgentLink.Ready, status.Link);
         Assert.Equal("no status yet", status.StateLabel);
-        // The CLI existing must never be presented as "ExternalAgent is running".
+        // The CLI existing must never be presented as "External Agent is running".
         Assert.False(status.IsHealthy);
         Assert.DoesNotContain("working", status.Detail);
     }
@@ -69,7 +69,7 @@ public class ExternalAgentStatusTests
         var status = Build(manager);
         Assert.True(status.IsHealthy);
         Assert.Equal("working", status.StateLabel);
-        Assert.Equal("ExternalAgent \u00b7 working \u00b7 WorkerA", status.Line);
+        Assert.Equal("External Agent \u00b7 working \u00b7 WorkerA", status.Line);
     }
 
     [Fact]
@@ -181,11 +181,11 @@ public class ExternalAgentStatusTests
         bool Check(string path) => exists.Contains(path);
 
         Assert.Equal(@"C:\custom\cli.exe",
-            ExternalAgentStatusReader.ResolveCli(@"C:\custom\cli.exe", @"C:\Users\u\AppData\Local", Check));
-        Assert.Null(ExternalAgentStatusReader.ResolveCli(@"C:\missing\cli.exe", @"C:\Users\u\AppData\Local", Check));
-        exists.Add(@"C:\Users\u\AppData\Local\MiMi\MiMi.AgentCli.exe");
-        Assert.Equal(@"C:\Users\u\AppData\Local\MiMi\MiMi.AgentCli.exe",
-            ExternalAgentStatusReader.ResolveCli("", @"C:\Users\u\AppData\Local", Check));
+            ExternalAgentStatusReader.ResolveCli(@"C:\custom\cli.exe", @"C:\Users\fixture\AppData\Local", Check));
+        Assert.Null(ExternalAgentStatusReader.ResolveCli(@"C:\missing\cli.exe", @"C:\Users\fixture\AppData\Local", Check));
+        exists.Add(@"C:\Users\fixture\AppData\Local\MiMi\MiMi.AgentCli.exe");
+        Assert.Equal(@"C:\Users\fixture\AppData\Local\MiMi\MiMi.AgentCli.exe",
+            ExternalAgentStatusReader.ResolveCli("", @"C:\Users\fixture\AppData\Local", Check));
     }
 
     [Fact]
